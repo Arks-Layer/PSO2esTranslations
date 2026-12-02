@@ -47,7 +47,7 @@
 	{
 		"id": 6,
 		"jp_name": "発動率アップ",
-		"tr_name": "발동률 상승",
+		"tr_name": "발동 확률 증가",
 		"jp_desc": "このチップのアビリティの発動率を\nプラグLvに応じて上昇する。（最大:<%MaxValue>％）",
 		"tr_desc": "이 칩의 어빌리티 발동률을\n플러그 Lv에 따라 상승시킨다.(최대:<%MaxValue>％)",
 		"jp_descShort": "最大:<%MaxValue>％",
@@ -101,7 +101,7 @@
 	{
 		"id": 12,
 		"jp_name": "効果発動変更",
-		"tr_name": "효과 발동 변경",
+		"tr_name": "효과 발동 방식 변경",
 		"jp_desc": "このチップの効果の発動を\n「<%Effect1>」に変更する。",
 		"tr_desc": "이 칩의 효과 발동을\n「<%Effect1>」 조건으로 변경한다.",
 		"jp_descShort": "<%Effect1>",
