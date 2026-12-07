@@ -2228,5 +2228,20 @@
 		"assign": "80045",
 		"jp_text": "チップ発動時に一定確率で\n敵全体にショックの状態異常を付与する。",
 		"tr_text": "This chip's activation has a chance\nto inflict ショック on enemies."
+	},
+	{
+		"assign": "91192",
+		"jp_text": "このチップを装備した時の属性値上昇を\n光属性に対しても適用する。",
+		"tr_text": ""
+	},
+	{
+		"assign": "91193",
+		"jp_text": "このチップを装備した時の属性値上昇を\n闇属性に対しても適用する。",
+		"tr_text": ""
+	},
+	{
+		"assign": "91194",
+		"jp_text": "このチップを装備した時の属性値上昇を\n氷属性に対しても適用する。",
+		"tr_text": ""
 	}
 ]
