@@ -4537,7 +4537,7 @@ tool_source_formats = {
     "local_trade": r"(?P<local_intro>(?:[^\r\n]+\n)+)特定の場所でアイテムと交換できる。",
     "event": r"対象(?:のイベント|イベントの)期間中\n(?P<event_npc>[^\r\n]+)に提示することで\n様々なアイテムと交換できるチケット。",
     "sale": r"(?P<sale_intro>[^\r\n]+)\n<yellow>(?P<price>[0-9]+)(?P<price_unit>万|)<c>N-メセタで\n売却することができる。",
-    "quest_trigger": r"(?P<venue>クエストカウンターで用いるトリガー。|専用のポータルで使用するトリガー。)\n“想定演習：\n(?P<quest>[^\r\n“”]+)”の\nクリア時に消費される。",
+    "quest_trigger": r"(?P<venue>クエストカウンターで用いるトリガー。|専用のポータルで使用するトリガー。)\n“想定演習：(\n)?(?P<quest>[^\r\n“”]+)”の\nクリア時に消費される。",
     "portal_trigger": r"すべての(?P<color>イエロー|パープル)ポータルに\n対応するトリガー。\nクリア時に消費される。",
     "recycle_trigger": r"アイテムリサイクルで\n“Bトリガー/コモン(?P<color>イエロー|パープル)“\nと交換できる。\n<yellow>※Bトリガーとしては使用不可<c>",
     "class_cube": r"(?P<job>[^\r\n]+)クラスの求道者に\n与えられる特殊な結晶体。\nクラスカウンターで\nアドオンスキルの取得に用いる。",
