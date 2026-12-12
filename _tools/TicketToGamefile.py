@@ -14,6 +14,9 @@ from time import sleep
 import unicodedata
 from urllib.error import HTTPError
 from urllib.request import urlopen
+import socket
+_getaddrinfo = socket.getaddrinfo
+socket.getaddrinfo = lambda host, port, family=0, *args, **kwargs: _getaddrinfo(host, port, socket.AF_INET, *args, **kwargs)
 
 from _ticket_gamefile import rules
 from _ticket_gamefile.rules import effective_name, width_key

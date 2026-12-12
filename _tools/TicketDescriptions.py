@@ -3590,7 +3590,7 @@ music_tune_extras = [
     ("\n<yellow>※สามารถเปลี่ยนสไตล์ดนตรีได้<c>"),
 ]
 
-# [FUNCTION] Rebuild music descriptions using the existing same-language title block.
+# [FUNCTION] Keep existing music titles and use the item name for an empty description.
 def translate_music_desc(item, file_name, name_prefix):
     description = match_description(item, music_source_formats, music_source_extras)
     if description is None:
@@ -3645,11 +3645,18 @@ def translate_music_desc(item, file_name, name_prefix):
     for desc_format in music_desc_formats[desc_sort][LANG]:
         if not desc_format:
             continue
-        before, after = desc_format.split("{title}")
-        before, after = before.format(**values), after.format(**values)
-        if not existing.startswith(before) or not existing.endswith(after):
-            continue
-        title = existing[len(before):len(existing) - len(after)]
+        if existing:
+            before, after = desc_format.split("{title}")
+            before, after = before.format(**values), after.format(**values)
+            if not existing.startswith(before) or not existing.endswith(after):
+                continue
+            title = existing[len(before):len(existing) - len(after)]
+        else:
+            name = get_item_name(item, name_prefix)
+            if LANG in (0, 2):
+                title = f'"{name}"'
+            else:
+                title = f'{fields.get("title_prefix") or ""}『{name}』'
         title_match = regex.fullmatch(title_pattern, title)
         if title_match is None or not title_match["text"].strip():
             return -5
@@ -4535,7 +4542,7 @@ tool_source_formats = {
     "trade": r"(?P<trade_intro>(?:[^\r\n]+\n)?)アイテムトレーダーの\n“(?P<menu>[^\r\n“”]+)”で\n(?P<goods>アイテム|武器など|★(?P<rarity>[0-9]+)武器など)と交換できる。",
     "leso": r"(?P<leso_origin>[^\r\n]+)\n入手可能な謎めいたエネルギー物質。\nクヴァリスのレソに提示することで\n様々なアイテムと交換できる。",
     "local_trade": r"(?P<local_intro>(?:[^\r\n]+\n)+)特定の場所でアイテムと交換できる。",
-    "event": r"対象(?:のイベント|イベントの)期間中\n(?P<event_npc>[^\r\n]+)に提示することで\n様々なアイテムと交換できるチケット。",
+    "event": r"対象(?:のイベント|イベントの)期間中\n(?P<event_npc>[^\r\n]+(?:または\n[^\r\n]+)*)に提示することで\n様々なアイテムと交換できるチケット。",
     "sale": r"(?P<sale_intro>[^\r\n]+)\n<yellow>(?P<price>[0-9]+)(?P<price_unit>万|)<c>N-メセタで\n売却することができる。",
     "quest_trigger": r"(?P<venue>クエストカウンターで用いるトリガー。|専用のポータルで使用するトリガー。)\n“想定演習：(\n)?(?P<quest>[^\r\n“”]+)”の\nクリア時に消費される。",
     "portal_trigger": r"すべての(?P<color>イエロー|パープル)ポータルに\n対応するトリガー。\nクリア時に消費される。",
@@ -4632,6 +4639,7 @@ tool_source_words = {
         "aegis": "ダークファルス・エイジスの基幹部品。\n",
         "leciel_inside": "ルシエル内部で入手可能な複合素材の一部。\n",
         "leciel": "ルシエルなどで入手可能な複合素材の一部。\n",
+        "leciel_mutation": "ルシエルの変異領域で入手可能な素材。\n",
         "arks_badge": "活躍したアークスに贈られるバッヂ。\n",
         "arks_proof": "活躍したアークスに贈られる証。\n",
         "weapons_badge": "表面に特徴的な紋章が刻印されたバッヂ。\n",
@@ -4644,7 +4652,7 @@ tool_source_words = {
         "team_badge": "チームへの貢献者に贈られるバッヂ。\n",
         "manga_memory": "表面に特徴的なイラストが描かれた\n謎の記憶媒体。\n",
     },
-    "event_npc": {"item_trader": "アイテムトレーダー", "xitrae": "シトレー", "phenomena_researcher": "アークス特異現象研究員"},
+    "event_npc": {"item_trader": "アイテムトレーダー", "xitrae": "シトレー", "phenomena_researcher": "アークス特異現象研究員", "support": "アークス後方支援員"},
     "sale_intro": {
         "reactor": "なんらかの機械の動力炉。",
         "snow": "氷雪で磨かれたとされる石。",
@@ -4729,6 +4737,8 @@ tool_trade_intro_names = {
         ("可於天堡等處獲得的複合素材的一部分。\n"),
         ("ชิ้นส่วนวัตถุดิบคอมโพสิตที่หาได้จาก Leciel และแหล่งอื่น ๆ\n"),
     ],
+    # JP text: ルシエルの変異領域で入手可能な素材。
+    "leciel_mutation": ["", "", "", "可於天堡變異區域獲得的素材。\n", ""],
     # JP text: 活躍したアークスに贈られるバッヂ。
     "arks_badge": [
         ("Badge given to accomplished ARKS.\n"),
@@ -4875,7 +4885,12 @@ tool_event_npc_names = {
     "xitrae": ["Xitrae", "시트레", "", "希特蕾", "Xitrae"],
     # JP text: アークス特異現象研究員
     "phenomena_researcher": ["the Researcher of Strange Phenomena", "아크스 특이 현상 연구원", "", "ARKS特異現象研究員", "นักวิจัยปรากฏการณ์พิเศษ ARKS"],
+    # JP text: アークス後方支援員
+    "support": ["", "", "", "ARKS後方支援員", ""],
 }
+
+# JP text: または
+tool_event_npc_separators = [" or ", " 또는 ", "", "或\n", " หรือ "]
 
 tool_sale_intro_names = {
     # JP text: なんらかの機械の動力炉。
@@ -5081,7 +5096,6 @@ tool_word_translations = {
     "goods": tool_goods_names,
     "leso_origin": tool_leso_origin_names,
     "local_intro": tool_local_intro_names,
-    "event_npc": tool_event_npc_names,
     "sale_intro": tool_sale_intro_names,
     "venue": tool_venue_names,
     "color": tool_color_names,
@@ -5268,7 +5282,7 @@ tool_desc_formats = {
     # <yellow>{price}<c>N-メセタで
     # 売却することができる。
     "sale": [
-        ("{sale_intro} \n"
+        ("{sale_intro}\n"
          "Can be sold for <yellow>{price}<c> N-Meseta."),
         ("{sale_intro}\n"
          "<yellow>{price}<c>N-메세타에\n"
@@ -5546,6 +5560,12 @@ def translate_tool_desc(item, file_name, name_prefix):
             if name is None:
                 return -5
             values["menu"] = name
+    if desc_sort == "event":
+        names = {source: tool_event_npc_names[code][LANG] for code, source in tool_source_words["event_npc"].items()}
+        npcs = [names.get(npc) for npc in regex.split(r"または\n?", fields.pop("event_npc"))]
+        if not all(npcs):
+            return -5
+        values["event_npc"] = tool_event_npc_separators[LANG].join(npcs)
     if desc_sort == "sale":
         price, unit = fields.pop("price"), fields.pop("price_unit")
         if unit == "万":
