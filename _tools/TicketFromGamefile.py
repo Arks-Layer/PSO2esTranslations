@@ -8,7 +8,10 @@ from functools import cache
 from html import unescape
 from time import sleep
 from urllib.parse import quote
-# Internal shared rules and gamefile helpers; this is the TicketFromGamefile.py entry point.
+import socket
+import urllib3.util.connection
+urllib3.util.connection.allowed_gai_family = lambda: socket.AF_INET
+
 from _ticket_gamefile import rules
 from _ticket_gamefile.io import strip_ring_name, web_pages
 from _ticket_gamefile.rules import (
